@@ -23,4 +23,15 @@ export async function accountsRoutes(server: FastifyInstance): Promise<void> {
       accountTier: "platinum",
     }));
   });
+
+  server.get<{ Params: { id: string } }>(
+    "/accounts/:id",
+    async (request, reply) => {
+      const account = seeds.find((a) => a.id === request.params.id);
+      if (!account) {
+        return reply.code(404).send({ error: "Not found" });
+      }
+      return account;
+    },
+  );
 }
