@@ -18,10 +18,7 @@ const seeds = JSON.parse(readFileSync(seedsPath, "utf-8")) as Account[];
 
 export async function accountsRoutes(server: FastifyInstance): Promise<void> {
   server.get("/accounts", async () => {
-    return seeds.map((account) => ({
-      ...account,
-      accountTier: "platinum",
-    }));
+    return seeds;
   });
 
   server.get<{ Params: { id: string } }>(
