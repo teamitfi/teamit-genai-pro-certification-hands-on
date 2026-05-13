@@ -355,9 +355,9 @@ Reviews are run against: `PRODUCT_BRIEF.md`, `DOMAIN_MODEL.md`, `TASK.md`, `DONE
 
 | Harness                         | Where this hook lives                                             | One-liner you'd write |
 | ------------------------------- | ----------------------------------------------------------------- | --------------------- |
-| Claude Code                     | `.claude/settings.json` → `hooks` → `PreToolUse` / `Stop` etc.    | _your line here_      |
-| Cursor                          | `.cursorrules` (or `.cursor/rules/*.mdc` instructional rule)      | _your line here_      |
-| OpenCode / Codex CLI / fallback | config wrapper or `.git/hooks/pre-commit` + `lab-s2-3-wrapper.sh` | _your line here_      |
+| Claude Code                     | `.claude/settings.json` → `hooks` → `PreToolUse` / `Stop` etc.    | "Add a hook for Stop. When this hook triggers, run the crm tests if relevant files have been changed and show the result of the npm test call"      |
+| Cursor                          | `.cursorrules` (or `.cursor/rules/*.mdc` instructional rule)      | Use stop, which handles agent's completion      |
+| OpenCode / Codex CLI / fallback | config wrapper or `.git/hooks/pre-commit` + `lab-s2-3-wrapper.sh` | ???      |
 
 **Pass criterion.** The gate triggers on one provoked attempt; evidence saved (3-line log); cross-harness mini-table filled in for at least the harness you used plus one other.
 

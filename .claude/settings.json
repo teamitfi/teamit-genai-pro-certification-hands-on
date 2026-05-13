@@ -8,5 +8,19 @@
       "Write(./.env.*)",
       "Write(./secrets/**)"
     ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git status --porcelain -- src/ tests/ seeds/ | grep -qE '[.](ts|js|json)$' || exit 0; npm test 2>&1 | jq -Rs '{\"systemMessage\": .}'",
+            "timeout": 60,
+            "statusMessage": "Running CRM tests..."
+          }
+        ]
+      }
+    ]
   }
 }

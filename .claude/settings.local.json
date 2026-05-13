@@ -4,7 +4,8 @@
       "mcp__context7__resolve-library-id",
       "Bash(npm test *)",
       "Bash(npm install *)",
-      "Bash(npm run *)"
+      "Bash(npm run *)",
+      "Skill(update-config)"
     ]
   },
   "enableAllProjectMcpServers": true,
