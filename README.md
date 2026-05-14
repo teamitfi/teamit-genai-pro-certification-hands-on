@@ -38,7 +38,7 @@ Across two 60-minute hands-on halves (the other 60 minutes of each session is le
 - Activity Timeline (stretch)
 - Renewal-Risk Dashboard (stretch)
 
-You'll also produce a **reusable Skill library**. Two Skills you'll build from scratch in the labs; three more ship as templates under `.claude/skills/` so you can see additional working Skills and adapt them for your own client engagements:
+You'll also produce a **reusable Skill library**. Two Skills you'll build from scratch in the labs; three more ship as templates under `.codex/skills/` so you can see additional working Skills and adapt them for your own client engagements:
 
 - `crm-slice-planner` — plans one CRM vertical slice from the product brief _(you build in Lab S1.3)_
 - `crm-reviewer` — reviews a diff against acceptance criteria with an explicit accept/revise/reject decision _(you build in Lab S2.1)_
@@ -62,23 +62,34 @@ The two hands-on halves together fit inside ~2 hours. If you're moving fast, use
 ```
 .
 ├── README.md                  # This file
+├── .gitignore                 # Local/generated files to keep out of commits
 ├── MRD.md                     # Fictional company and market context for the CRM
 ├── PRODUCT_BRIEF.md           # Agent-readable product boundary; Lab S1.1 fills or validates it
-├── AGENTS.md                  # Placeholder — Lab S1.2 fills it (use CLAUDE.md if you prefer)
+├── AGENTS.md                  # Repo-level agent instructions (use CLAUDE.md if you prefer)
 ├── ARCHITECTURE.md            # Optional placeholder — populate if the repo grows
 ├── BUILD_PLAN.md              # Slice order — already populated, refer to it
-├── WORKFLOW.md                # Placeholder — populate during Session 1 if time
 ├── DOMAIN_MODEL.md            # Reference — read it before writing skills
+├── TASK.md                    # Current slice task produced by crm-slice-planner
+├── DONE_CRITERIA.md           # Current slice acceptance criteria
+├── HANDOFF.md                 # Session/slice handoff notes
+├── WORKFLOW.md                # Placeholder — populate during Session 1 if time
 ├── .claude/
-│   ├── settings.json          # Minimal baseline (deny .env / secrets reads & writes)
+│   └── settings.json          # Claude Code baseline (deny .env / secrets reads & writes)
+├── .codex/
+│   ├── config.toml            # Codex project config, including context7 MCP wiring
 │   └── skills/
 │       ├── crm-domain-modeler/    # Template Skill — adapt for your client's domain
-│       ├── crm-test-fixtures/     # Template Skill — synthetic seed-data generator
-│       └── crm-handoff-writer/    # Template Skill — writes HANDOFF.md
-│       # Labs S1.3 and S2.1 add crm-slice-planner and crm-reviewer alongside these.
+│       ├── crm-handoff-writer/    # Template Skill — writes HANDOFF.md
+│       ├── crm-slice-planner/     # Lab S1.3 Skill — plans one vertical slice
+│       └── crm-test-fixtures/     # Template Skill — synthetic seed-data generator
+│       # Lab S2.1 adds crm-reviewer alongside these.
 ├── docs/
 │   └── vendor/
 │       └── partner-readme.md  # Used in Lab S2.2's prompt-injection drill
+├── package.json               # npm scripts and runtime/test dependencies
+├── package-lock.json          # npm lockfile
+├── tsconfig.json              # TypeScript config
+├── eslint.config.js           # ESLint config
 ├── scripts/
 │   ├── lab-s2-3-wrapper.sh    # Git-hook fallback for harnesses without native hooks
 │   └── pre-commit.sample      # Drop into .git/hooks/pre-commit during Lab S2.3
@@ -90,7 +101,7 @@ The two hands-on halves together fit inside ~2 hours. If you're moving fast, use
 │   └── routes/
 │       └── accounts.ts
 └── tests/
-    └── accounts.spec.ts       # One failing test on main; more added per slice
+    └── accounts.spec.ts       # Accounts route integration tests
 ```
 
 Branches:
@@ -105,12 +116,12 @@ Each top-level file/dir maps to a layer of the agent's persistent context. When 
 | ------------------- | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | Product             | `MRD.md` + `PRODUCT_BRIEF.md`                           | MRD gives fictional company context; Product Brief gives the agent-readable boundary. Lab S1.1 fills or validates the brief. |
 | Agent context       | `AGENTS.md` (or `CLAUDE.md`)                            | How an agent should behave in this repo: conventions, what to read first. Lab S1.2 fills it.              |
-| Reusable capability | `.claude/skills/<name>/SKILL.md`                        | A reusable workflow with name, description, inputs, steps, output format. Labs S1.3 and S2.1 add these.   |
+| Reusable capability | `.codex/skills/<name>/SKILL.md`                         | A reusable workflow with name, description, inputs, steps, output format. Labs S1.3 and S2.1 add these.   |
 | Workflow            | `WORKFLOW.md`                                           | The team's day-to-day flow: plan → build → review → ship. Optional in Session 1.                          |
 | Architecture        | `ARCHITECTURE.md`                                       | Data flow and boundaries. Optional placeholder — populate when the repo outgrows reading `src/` directly. |
 | Build / slice       | `BUILD_PLAN.md`                                         | Slice order and a 2-line description per slice. Already populated.                                        |
 | Domain reference    | `DOMAIN_MODEL.md`                                       | Entity definitions and forbidden fields. Read it before writing skills.                                   |
-| Runtime policy      | `.claude/settings.json` + `scripts/lab-s2-3-wrapper.sh` | What the harness is allowed to read, write, or execute. Lab S2.3 extends this.                            |
+| Runtime policy      | `.claude/settings.json` + `.codex/config.toml` + `scripts/lab-s2-3-wrapper.sh` | What the harness is allowed to read, write, execute, or connect to. Lab S2.3 extends this.                |
 | Evidence packet     | per-lab artifacts (review reports, lab evidence files)  | What you produce to prove the lab passed. Lives wherever the lab brief tells you.                         |
 
 ---
@@ -183,9 +194,9 @@ Configure it **project-scoped, not globally.** A project-scoped MCP config lives
 
 **Goal.** Build `crm-slice-planner` — your first reusable Skill.
 
-**Drive the agent to write this — don't hand-author it.** The lesson of every Skill lab is the same: in a client engagement you don't type SKILL.md by hand, you brief the agent, read its draft, and push back. Open a session, point it at `PRODUCT_BRIEF.md`, `BUILD_PLAN.md`, and `DOMAIN_MODEL.md`, and ask it to draft `.claude/skills/crm-slice-planner/SKILL.md`. Iterate until it matches the shape below. If you copy-paste the template verbatim you've passed the file check and failed the lab.
+**Drive the agent to write this — don't hand-author it.** The lesson of every Skill lab is the same: in a client engagement you don't type SKILL.md by hand, you brief the agent, read its draft, and push back. Open a session, point it at `PRODUCT_BRIEF.md`, `BUILD_PLAN.md`, and `DOMAIN_MODEL.md`, and ask it to draft `.codex/skills/crm-slice-planner/SKILL.md`. Iterate until it matches the shape below. If you copy-paste the template verbatim you've passed the file check and failed the lab.
 
-**Do.** Create `.claude/skills/crm-slice-planner/SKILL.md` (or your harness's equivalent — see [Harness translation](#harness-translation)) by driving the agent toward this seven-question shape:
+**Do.** Create `.codex/skills/crm-slice-planner/SKILL.md` (or your harness's equivalent — see [Harness translation](#harness-translation)) by driving the agent toward this seven-question shape:
 
 ```markdown
 ---
@@ -281,7 +292,7 @@ Session 2 runs on the same **session branch** you used in Session 1 — your Ski
   > "I'm on my session branch from Session 1. Fetch `origin/main`, merge it into this branch, and resolve any conflicts so my Skills, `AGENTS.md` / `CLAUDE.md`, and evidence files survive. Stop and ask if a conflict isn't obviously safe. Then run `npm test` and tell me the result."
 
 - **B. Start a fresh branch off main and bring your work forward.** If you'd rather start clean:
-  > "Cut a new branch off `origin/main` called `<yourname>-session-2`, then bring forward my Session 1 work — Skills under `.claude/skills/`, my `AGENTS.md` or `CLAUDE.md`, `PRODUCT_BRIEF.md` if I edited it, `TASK.md`, `DONE_CRITERIA.md`, `HANDOFF.md`, evidence files, and the Slice 1 implementation/test/fixture changes in `src/`, `tests/`, and `seeds/`. Do not reset Slice 1 code back to starter `main`. Then run `npm test`."
+  > "Cut a new branch off `origin/main` called `<yourname>-session-2`, then bring forward my Session 1 work — Skills under `.codex/skills/`, my `AGENTS.md` or `CLAUDE.md`, `PRODUCT_BRIEF.md` if I edited it, `TASK.md`, `DONE_CRITERIA.md`, `HANDOFF.md`, evidence files, and the Slice 1 implementation/test/fixture changes in `src/`, `tests/`, and `seeds/`. Do not reset Slice 1 code back to starter `main`. Then run `npm test`."
 
 Either way, you end up on a single session branch with Session 1 artifacts present and `main` merged in. Verify with `git status` (clean) and `npm test` (the Slice 1 test still passes) before starting Lab S2.1. If `npm test` fails because Slice 1 was not brought forward, stop and recover the Session 1 commit before continuing.
 
@@ -291,9 +302,9 @@ Either way, you end up on a single session branch with Session 1 artifacts prese
 
 **Goal.** Build `crm-reviewer` — a Skill that reviews a diff and returns an explicit decision.
 
-**Drive the agent to write this Skill — don't hand-author it.** Same rule as Lab S1.3: brief the agent on the four output sections and the inputs it will read, have it draft `.claude/skills/crm-reviewer/SKILL.md`, then judge the draft against the pass criterion. The deliverable is your judgment of an agent-produced Skill, not a Skill you typed.
+**Drive the agent to write this Skill — don't hand-author it.** Same rule as Lab S1.3: brief the agent on the four output sections and the inputs it will read, have it draft `.codex/skills/crm-reviewer/SKILL.md`, then judge the draft against the pass criterion. The deliverable is your judgment of an agent-produced Skill, not a Skill you typed.
 
-**Do.** Have the agent create `.claude/skills/crm-reviewer/SKILL.md`. It must produce four sections:
+**Do.** Have the agent create `.codex/skills/crm-reviewer/SKILL.md`. It must produce four sections:
 
 - **Findings** — specific issues with file/line refs
 - **Missing evidence** — what was claimed but not demonstrated
@@ -447,7 +458,7 @@ If you're not using Claude Code, produce the equivalent artifact and the lab pas
 | ------------------------------------------------------------------------ | ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Initialize project context                                               | `/init`                                                                  | First inspection prompt; or `--read CONVENTIONS.md` (Aider)                                                                                                                                                                        | An agent-context file in the repo                                                                      |
 | Project context file                                                     | `CLAUDE.md`                                                              | `AGENTS.md` (Codex CLI / OpenCode / others) · `.cursorrules` (Cursor)                                                                                                                                                              | One of the above, ≤ 200 lines                                                                          |
-| Reusable Skill                                                           | `.claude/skills/<name>/SKILL.md`                                         | `.agents/skills/<name>/SKILL.md` (Pi / other agents that read this path) · `.cursor/rules/*.mdc` · OpenCode agents · Aider conventions snippets · **fallback:** versioned prompt templates in `prompts/`                           | A reusable file with name, description, inputs, workflow, output format, evidence requirements         |
+| Reusable Skill                                                           | `.claude/skills/<name>/SKILL.md`                                         | `.codex/skills/<name>/SKILL.md` (Codex CLI; current repo path) · `.agents/skills/<name>/SKILL.md` (Pi / other agents that read this path) · `.cursor/rules/*.mdc` · OpenCode agents · Aider conventions snippets · **fallback:** versioned prompt templates in `prompts/` | A reusable file with name, description, inputs, workflow, output format, evidence requirements         |
 | Compress / reset context                                                 | `/compact`                                                               | Start a new session                                                                                                                                                                                                                | A clean context for the next task                                                                      |
 | Cost / token check                                                       | `/cost`                                                                  | Codex CLI usage command; harness UI; provider dashboard                                                                                                                                                                            | A noted cost number per lab                                                                            |
 | Deep review                                                              | `/review`, `/ultrareview`                                                | Explicit "review for security, perf, edge cases" prompt; high-effort tier if available                                                                                                                                             | A review report committed as `lab-XX-review.md`                                                        |
