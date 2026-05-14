@@ -14,6 +14,8 @@
 
 Build a lightweight account intelligence workspace for account managers.
 
+This brief is the agent-readable product boundary for the training CRM. For fuller business background, see `MRD.md`.
+
 The system helps account managers answer five operational questions quickly and reliably:
 
 1. Who are our customers?
@@ -23,6 +25,8 @@ The system helps account managers answer five operational questions quickly and 
 5. What changed and can we trust it?
 
 The product is intentionally narrow in scope. It is not a CRM replacement. It is not a generalized AI assistant. It is a focused operational visibility layer over synthetic customer-account data.
+
+This is a small training CRM inspired by common CRM concepts from Salesforce, HubSpot, and Microsoft Dynamics, but intentionally much simpler.
 
 The implementation should optimize for:
 
@@ -36,6 +40,8 @@ The implementation should optimize for:
 ## 2. Target User
 
 ### Primary Persona: Account Manager
+
+Primary users are account managers at Kielo Digital Oy, a fictional Finnish SME IT consultancy. They manage B2B customer relationships, consulting opportunities, follow-ups, and renewals.
 
 An account manager:
 
@@ -52,6 +58,8 @@ The user is not:
 * a data analyst
 * a sales operations specialist
 * a developer
+
+Secondary users are the managing director, delivery leads, and sales operations staff who need shared customer context without turning the product into an enterprise CRM suite.
 
 The UI and workflows must therefore:
 
@@ -364,6 +372,7 @@ The system is not:
 * a CRM replacement
 * a full sales platform
 * a configurable enterprise workflow engine
+* Salesforce, HubSpot, or Microsoft Dynamics
 
 Do not build:
 
@@ -372,6 +381,12 @@ Do not build:
 * workflow automation builders
 * permission administration systems
 * arbitrary custom objects
+* marketing automation
+* mass email campaigns
+* lead scoring
+* support ticketing or helpdesk workflows
+* invoicing, payments, payroll, ERP, or accounting workflows
+* resource planning, time tracking, or HR management
 
 ---
 
@@ -457,6 +472,8 @@ No real:
 * support tickets
 * contracts
 
+B2B contact details must be treated as personal data. Customer information must stay business-relevant and must not include sensitive personal details or unrelated commercial data.
+
 ---
 
 #### Constraint C — Explainable Data Provenance
@@ -474,6 +491,8 @@ Every displayed insight must be traceable to:
 ### Data Source Policy
 
 Only synthetic data is allowed.
+
+All customers, contacts, activities, opportunities, and renewal scenarios are fictional. Demo data should feel plausible for a Finnish IT consultancy but must not describe real customers or real private individuals.
 
 The implementation should include:
 
