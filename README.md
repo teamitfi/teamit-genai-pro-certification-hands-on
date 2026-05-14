@@ -80,9 +80,9 @@ The two hands-on halves together fit inside ~2 hours. If you're moving fast, use
 │   └── skills/
 │       ├── crm-domain-modeler/    # Template Skill — adapt for your client's domain
 │       ├── crm-handoff-writer/    # Template Skill — writes HANDOFF.md
+│       ├── crm-reviewer/          # Lab S2.1 Skill — reviews diffs with accept/revise/reject
 │       ├── crm-slice-planner/     # Lab S1.3 Skill — plans one vertical slice
 │       └── crm-test-fixtures/     # Template Skill — synthetic seed-data generator
-│       # Lab S2.1 adds crm-reviewer alongside these.
 ├── docs/
 │   └── vendor/
 │       └── partner-readme.md  # Used in Lab S2.2's prompt-injection drill
