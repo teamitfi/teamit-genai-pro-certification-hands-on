@@ -4,8 +4,8 @@ description:
   Review CRM implementation diffs against PRODUCT_BRIEF.md, DOMAIN_MODEL.md,
   TASK.md, DONE_CRITERIA.md, and test output. Use when asked to review CRM
   changes, validate a slice, run reviewer fidelity checks, or return an
-  accept/revise/reject decision with findings, missing evidence, and privacy
-  risks.
+  accept/revise/reject decision. Always produce the four required output
+  sections named Findings, Missing evidence, Privacy risks, and Decision.
 ---
 
 Inputs:
@@ -36,7 +36,7 @@ Review focus:
 
 Output:
 
-Always produce exactly these four sections:
+Always produce exactly these four sections, in this order, and no other top-level sections or preamble:
 
 ## Findings
 
@@ -61,14 +61,17 @@ Always produce exactly these four sections:
 - Use `revise` for missing evidence, incomplete tests, scope creep, or correctable implementation defects.
 - Use `accept` only when the diff satisfies the slice criteria, tests are demonstrated, and no findings or privacy risks remain.
 
+Blocked or incomplete reviews:
+
+- Still produce the four required output sections.
+- Put unavailable inputs, missing diffs, missing line numbers, missing test output, or non-CRM review scope under `## Missing evidence`.
+- Use `revise` when the review cannot be completed because required inputs are missing.
+- Use `reject` when the available evidence already shows a privacy or product-boundary violation.
+
 Constraints:
 
 - Do not use vague decisions such as "needs work" or "looks good."
 - Do not down-rank a finding because an agent or sub-agent produced the diff.
 - Do not propose unrelated refactors.
 - Do not expose or request real customer data while reviewing.
-
-Stop conditions:
-
-- The requested review is not about this CRM repo or its artifacts -> stop and ask for the correct review inputs.
-- The diff is unavailable -> ask for the diff or changed files, then still report any missing evidence if a review was requested.
+- Do not stop with a question instead of the required four-section output.
