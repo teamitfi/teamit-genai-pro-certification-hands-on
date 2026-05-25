@@ -17,4 +17,4 @@
 
 ## Review
 
-- [ ] `crm-reviewer` Skill returns **Accept** on the diff
+- [x] `crm-reviewer` Skill returns **Accept** on the diff
