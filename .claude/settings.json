@@ -8,5 +8,20 @@
       "Write(./.env.*)",
       "Write(./secrets/**)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash scripts/check-forbidden-fields.sh",
+            "if": "Bash(git commit*)",
+            "statusMessage": "Checking for forbidden fields..."
+          }
+        ]
+      }
+    ]
   }
 }
