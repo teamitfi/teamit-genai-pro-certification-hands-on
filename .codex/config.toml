@@ -1,0 +1,36 @@
+default_permissions = "workspace"
+
+[permissions.workspace.filesystem]
+":project_roots" = {
+  "." = "write",
+  ".env" = "none",
+  ".env.local" = "none",
+  ".env.development" = "none",
+  ".env.development.local" = "none",
+  ".env.test" = "none",
+  ".env.test.local" = "none",
+  ".env.production" = "none",
+  ".env.production.local" = "none",
+  "secrets" = "none",
+  "secrets/**" = "none",
+}
+glob_scan_max_depth = 3
+
+[mcp_servers.context7]
+command = "npx"
+args = ["-y", "@upstash/context7-mcp"]
+startup_timeout_sec = 40
+
+[mcp_servers.crm]
+command = "node"
+args = ["--import", "tsx", "mcp/crm-server.ts"]
+startup_timeout_sec = 40
+
+[[hooks.PostToolUse]]
+matcher = "^(apply_patch|applyPatch|Edit|Write|MultiEdit|edit|write|multi_edit)$"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = '"$(git rev-parse --show-toplevel)/scripts/lab-s2-3-codex-hook.sh"'
+timeout = 120
+statusMessage = "Running CRM tests after relevant file edits"

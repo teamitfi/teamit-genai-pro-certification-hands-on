@@ -1,16 +1,24 @@
 # Product Brief
 
-This brief is the agent-readable product boundary for the training CRM. For fuller business background, see `MRD.md`.
+## Product Boundary
 
-## Target user
+This repo is a small CRM for account managers. It helps an account manager understand their book of business, decide what to do next, and verify that CRM changes are trustworthy.
 
-Primary users are account managers at Kielo Digital Oy, a fictional Finnish SME IT consultancy. They manage B2B customer relationships, consulting opportunities, follow-ups, and renewals.
+The product is intentionally narrow. Build only the CRM workflows described here and in `BUILD_PLAN.md`, using only fields defined in `DOMAIN_MODEL.md`.
 
-Secondary users are the managing director, delivery leads, and sales operations staff who need shared customer context without turning the product into an enterprise CRM suite.
+## Target User
 
-## Core workflows
+The primary user is an account manager who owns existing customer relationships and needs a fast, reliable view of:
 
-The CRM helps users answer five questions:
+- customers and their contacts
+- recent relationship activity
+- open opportunities
+- upcoming renewals
+- evidence that the data shown by the CRM is synthetic, scoped, and trustworthy
+
+## Core Workflows
+
+Every feature should support at least one of these questions:
 
 1. Who are our customers?
 2. Who should we contact next?
@@ -18,52 +26,40 @@ The CRM helps users answer five questions:
 4. Which renewals are at risk?
 5. What changed, and can we trust it?
 
-## Product boundary
+The first implementation slice is accounts and contacts. Later slices may add opportunity pipeline, activity timeline, renewal-risk dashboard, and handoff/review evidence in the order listed in `BUILD_PLAN.md`.
 
-This is a small training CRM inspired by common CRM concepts from Salesforce, HubSpot, and Microsoft Dynamics, but intentionally much simpler.
+## Non-Goals
 
-In scope:
+- Not Salesforce. Do not build a general-purpose CRM platform.
+- No vague AI features. Do not add summarization, scoring, recommendations, chat, enrichment, or autonomous actions unless a later lab explicitly defines them.
+- No production customer data. Do not import, paste, store, or display real customer, contact, invoice, opportunity, or activity data.
+- No hidden integrations. Do not connect to email, calendar, billing, ERP, data warehouse, CRM, analytics, or third-party APIs unless a later lab explicitly adds an integration.
+- No authentication, authorization, tenant management, billing, admin console, or user settings for day one.
+- No writes from read-only slices. The renewal-risk dashboard is read-only by design.
 
-- Customer and contact context for account managers.
-- Simple opportunity pipeline visibility.
-- Activity history for relationship follow-up.
-- Renewal-risk awareness for existing customers.
-- Synthetic Finnish B2B consultancy demo data.
-- Behavioural evidence that the core workflows work.
+## Privacy Constraints
 
-## Non-goals
+- Demo data must be synthetic only. `seeds/` is the only allowed data source.
+- Forbidden fields named in `DOMAIN_MODEL.md` must not appear in API responses, UI, tests, screenshots, fixtures, or generated examples.
+- `Opportunity.value` is internal sales-ops data and must not be exposed through API responses or UI.
+- `invoiceAmount` is not part of this CRM. Any code, fixture, UI, or API contract that introduces `invoiceAmount` is a privacy violation.
+- Contact emails must be fake work emails from synthetic fixtures, never real personal or customer emails.
 
-Explicitly not in scope:
+## Demo-Data Assumptions
 
-- Not Salesforce, HubSpot, or Microsoft Dynamics.
-- No vague AI features.
-- No production customer data.
-- No hidden external integrations.
-- No marketing automation, mass email campaigns, or lead scoring.
-- No support ticketing or helpdesk product.
-- No invoicing, payments, payroll, ERP, or accounting workflows.
-- No resource planning, time tracking, or HR management.
+- All accounts, contacts, opportunities, activities, and renewal dates are fictional.
+- Seed files under `seeds/` may be extended, but they must stay synthetic and must follow `DOMAIN_MODEL.md`.
+- Synthetic records should be realistic enough to exercise workflows, empty states, boundary dates, and review evidence.
+- Tests and examples must use the same synthetic-data rule as runtime data.
 
-## Privacy constraints
+## Acceptance Evidence
 
-- Use synthetic data only.
-- Treat B2B contact details as personal data.
-- Keep customer information business-relevant.
-- Do not expose invoice amounts in the UI or user-facing responses.
-- Do not introduce sensitive personal details or unrelated commercial data.
+Before declaring a slice done, show evidence that the slice stayed inside this product boundary:
 
-## Demo-data assumptions
+- passing relevant tests, including `npm test` when code changes
+- passing lint/type checks when the repo provides them
+- API output, UI screenshot, or reviewer notes proving the implemented workflow answers the intended core question
+- confirmation that no forbidden fields or production data were introduced
+- confirmation that new fields, if any, were added to `DOMAIN_MODEL.md` before code used them
 
-All customers, contacts, activities, opportunities, and renewal scenarios are fictional. Demo data should feel plausible for a Finnish IT consultancy but must not describe real customers or real private individuals.
-
-## Acceptance evidence
-
-Before declaring a slice done, show evidence that an account manager can answer the relevant workflow question without violating the product boundary or privacy constraints.
-
-Examples:
-
-- Customer context answers "who are our customers?"
-- Activity context answers "who should we contact next?"
-- Pipeline context answers "which opportunities are moving?"
-- Renewal context answers "which renewals are at risk?"
-- Review evidence confirms no production data, invoicing scope, hidden integrations, or vague AI features were added.
+For the first accounts-and-contacts slice, a client-signoff acceptance criterion is: an account manager can list seeded accounts, open one account, and see only its synthetic contacts without any opportunity value, invoice amount, or production customer data.
