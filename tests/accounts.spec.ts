@@ -44,3 +44,46 @@ describe("GET /accounts", () => {
     expect(responseIds).toEqual(seedIds);
   });
 });
+
+describe("GET /accounts/:id", () => {
+  let server: FastifyInstance;
+
+  beforeAll(async () => {
+    server = buildServer();
+    await server.ready();
+  });
+
+  afterAll(async () => {
+    await server.close();
+  });
+
+  it("returns the matching account by id", async () => {
+    const seedAccount = seeds[0];
+    if (!seedAccount) {
+      throw new Error("expected at least one seed account");
+    }
+
+    const response = await server.inject({
+      method: "GET",
+      url: `/accounts/${seedAccount.id as string}`,
+    });
+
+    expect(response.statusCode).toBe(200);
+    const body = response.json() as Record<string, unknown>;
+
+    expect(body.id).toBe(seedAccount.id);
+    expect(body.name).toBe(seedAccount.name);
+    expect(Array.isArray(body.contacts)).toBe(true);
+  });
+
+  it("returns 404 with a JSON error body for an unknown id", async () => {
+    const response = await server.inject({
+      method: "GET",
+      url: "/accounts/does-not-exist",
+    });
+
+    expect(response.statusCode).toBe(404);
+    const body = response.json() as Record<string, unknown>;
+    expect(body).toHaveProperty("error");
+  });
+});
