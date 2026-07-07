@@ -1,0 +1,13 @@
+# Off-limits files
+
+Never read, write, or edit the following, and never cat/grep/print their contents via a
+terminal command:
+
+- `.env`, `.env.*` (`.env.example` is the only exception)
+- `secrets/` and anything under it
+- any production config file, if one is added later — treat it the same as `secrets/`
+
+These are the same off-limits files declared in `CLAUDE.md` and enforced by
+`.cursor/hooks.json` (`beforeReadFile`, `beforeShellExecution`, `preToolUse` calling
+`.cursor/hooks/guard-secrets.sh`). This file is instructional context only — the actual
+enforcement happens in the hook, not here.

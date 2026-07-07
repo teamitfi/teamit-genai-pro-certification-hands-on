@@ -8,5 +8,19 @@
       "Write(./.env.*)",
       "Write(./secrets/**)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "scripts/guard-secrets.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

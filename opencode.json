@@ -1,0 +1,50 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "read": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "secrets/**": "deny",
+      "**/secrets/**": "deny",
+      "*production*.json": "deny",
+      "*production*.yml": "deny",
+      "*production*.yaml": "deny",
+      "config/production*": "deny",
+      "*.env.example": "allow"
+    },
+    "edit": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "secrets/**": "deny",
+      "**/secrets/**": "deny",
+      "*production*.json": "deny",
+      "*production*.yml": "deny",
+      "*production*.yaml": "deny",
+      "config/production*": "deny",
+      "*.env.example": "allow"
+    },
+    "write": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "secrets/**": "deny",
+      "**/secrets/**": "deny",
+      "*production*.json": "deny",
+      "*production*.yml": "deny",
+      "*production*.yaml": "deny",
+      "config/production*": "deny",
+      "*.env.example": "allow"
+    },
+    "bash": {
+      "*": "allow",
+      "*.env*": "deny",
+      "*secrets/*": "deny",
+      "*production*.json*": "deny",
+      "*production*.yml*": "deny",
+      "*production*.yaml*": "deny",
+      "*.env.example*": "allow"
+    }
+  }
+}

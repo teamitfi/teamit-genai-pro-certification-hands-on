@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeReadFile": [{ "command": ".cursor/hooks/guard-secrets.sh" }],
+    "beforeShellExecution": [{ "command": ".cursor/hooks/guard-secrets.sh" }],
+    "preToolUse": [{ "command": ".cursor/hooks/guard-secrets.sh" }]
+  }
+}
