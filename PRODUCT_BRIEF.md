@@ -66,4 +66,5 @@ Examples:
 - Activity context answers "who should we contact next?"
 - Pipeline context answers "which opportunities are moving?"
 - Renewal context answers "which renewals are at risk?"
+- Diff and test evidence (a reviewer decision plus passing tests) answers "what changed, and can we trust it?"
 - Review evidence confirms no production data, invoicing scope, hidden integrations, or vague AI features were added.
