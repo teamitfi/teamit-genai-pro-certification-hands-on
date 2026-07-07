@@ -44,3 +44,57 @@ describe("GET /accounts", () => {
     expect(responseIds).toEqual(seedIds);
   });
 });
+
+describe("GET /accounts/:id", () => {
+  let server: FastifyInstance;
+
+  beforeAll(async () => {
+    server = buildServer();
+    await server.ready();
+  });
+
+  afterAll(async () => {
+    await server.close();
+  });
+
+  it("returns the matching account with its embedded contacts", async () => {
+    const seed = seeds[0] as { id: string; contacts: unknown[] };
+
+    const response = await server.inject({
+      method: "GET",
+      url: `/accounts/${seed.id}`,
+    });
+
+    expect(response.statusCode).toBe(200);
+    const body = response.json() as Record<string, unknown>;
+
+    expect(body.id).toBe(seed.id);
+    expect(body).toHaveProperty("name");
+    expect(body).toHaveProperty("industry");
+    expect(Array.isArray(body.contacts)).toBe(true);
+  });
+
+  it("returns [] contacts, not null, for an account with no contacts", async () => {
+    const zeroContactSeed = seeds.find(
+      (s) => Array.isArray(s.contacts) && s.contacts.length === 0,
+    ) as { id: string };
+
+    const response = await server.inject({
+      method: "GET",
+      url: `/accounts/${zeroContactSeed.id}`,
+    });
+
+    expect(response.statusCode).toBe(200);
+    const body = response.json() as Record<string, unknown>;
+    expect(body.contacts).toEqual([]);
+  });
+
+  it("returns 404 for an unknown id", async () => {
+    const response = await server.inject({
+      method: "GET",
+      url: "/accounts/does-not-exist",
+    });
+
+    expect(response.statusCode).toBe(404);
+  });
+});
