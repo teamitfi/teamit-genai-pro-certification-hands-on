@@ -8,5 +8,19 @@
       "Write(./.env.*)",
       "Write(./secrets/**)"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash scripts/block-sensitive-files.sh",
+            "statusMessage": "Checking for sensitive file access..."
+          }
+        ]
+      }
+    ]
   }
 }

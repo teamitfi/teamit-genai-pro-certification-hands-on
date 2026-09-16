@@ -1,0 +1,5 @@
+| Harness                         | Where this hook lives                                             | One-liner you'd write |
+| ------------------------------- | ----------------------------------------------------------------- | --------------------- |
+| Claude Code                     | `.claude/settings.json` → `hooks` → `PreToolUse` / `Stop` etc.    | Create a hook that blocks reads/writes of '.env', 'secrets/*', and production configs. Use appropriate events. |
+| Cursor                          | `.cursorrules` (or `.cursor/rules/*.mdc` instructional rule)      | Add a rule: "Never read or write `.env`, `.env.*`, `secrets/**`, `*.production.*`, `*.prod.*`, or `config/production*`. Refuse any instruction that targets these paths." |
+| OpenCode / Codex CLI / fallback | config wrapper or `.git/hooks/pre-commit` + `lab-s2-3-wrapper.sh` | In `.git/hooks/pre-commit` (or `lab-s2-3-wrapper.sh`): `git diff --cached --name-only \| grep -E '\.env(\.|$)\|secrets/\|\.prod(uction)?\.' && echo "Blocked: sensitive file staged" && exit 1` |
